@@ -36,7 +36,22 @@ function(proj_add_sources)
         target_sources(${_arg_TARGET} PRIVATE ${_files})
         cmake_path(GET _abs FILENAME _group)
         source_group(TREE "${_abs}" PREFIX "${_group}" FILES ${_files})
+        list(APPEND _all ${_files})
     endforeach()
+
+    # A new header re-runs CMake (CONFIGURE_DEPENDS), but not moc: moc only re-runs when its
+    # last inputs or the directory's listfiles change, so a new Q_OBJECT class fails to link
+    # ("undefined reference to vtable"). Writing the file list into an included file makes it a
+    # listfile; file(CONFIGURE) rewrites it only when the list changes, so moc re-runs exactly
+    # when files are added or removed. One file per call, so two calls for one target don't
+    # overwrite each other.
+    string(SHA1 _id "${_arg_DIRECTORIES}")
+    string(SUBSTRING "${_id}" 0 8 _id)
+    list(TRANSFORM _all PREPEND "# ")
+    string(JOIN "\n" _content ${_all})
+    set(_list "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/proj_sources/${_arg_TARGET}_${_id}.cmake")
+    file(CONFIGURE OUTPUT "${_list}" CONTENT "${_content}\n" @ONLY)
+    include("${_list}")
 endfunction()
 
 # Value for _WIN32_WINNT matching the targeted Windows version (CMAKE_SYSTEM_VERSION),
