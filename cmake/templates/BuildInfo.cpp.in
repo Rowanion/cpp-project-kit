@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: Rowanion
+// SPDX-License-Identifier: MIT
+
+// Generated on every build by kit/cmake/scripts/GenerateBuildInfo.cmake from
+// kit/cmake/templates/BuildInfo.cpp.in - do not edit the generated copy.
+
+#include "Version.h"
+
+namespace app_info {
+
+const std::string_view commit = "@PROJ_GIT_COMMIT@";
+const bool dirty = @PROJ_GIT_DIRTY@;
+
+}  // namespace app_info

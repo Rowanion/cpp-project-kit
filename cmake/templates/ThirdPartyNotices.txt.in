@@ -1,0 +1,17 @@
+Third-party software in @PROJ_DISPLAY_NAME@ @PROJECT_VERSION@
+==========================================================
+
+Qt @PROJ_QT_VERSION@
+--------------------
+This program uses the Qt toolkit, version @PROJ_QT_VERSION@, under the GNU Lesser General
+Public License version 3 (LGPL-3.0-only). The license texts are in LICENSES/LGPL-3.0-only.txt
+and LICENSES/GPL-3.0-only.txt (the LGPL builds on the GPL).
+
+Qt is linked dynamically. You may replace the Qt libraries shipped with this program with
+your own, possibly modified, build of a binary-compatible Qt version.
+
+Source code of this Qt release:
+  https://download.qt.io/archive/qt/@PROJ_QT_VERSION_MAJOR_MINOR@/@PROJ_QT_VERSION@/
+Qt project: https://www.qt.io/
+
+Further vendored libraries, if any, are listed with their license files under 3rdParty/.

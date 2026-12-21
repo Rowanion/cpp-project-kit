@@ -1,0 +1,22 @@
+# Example clangd user config for Windows.
+#
+# Only needed when a project builds outside the folder its .clangd points at, e.g. because
+# CMakeUserPresets.json sets a different binaryDir. Entries here override the project's .clangd.
+# clangd needs compile_commands.json, which the Visual Studio generator does not write:
+# build with the "windows-ninja" preset for clangd to work.
+#
+# Copy to: %LocalAppData%\clangd\config.yaml
+# Then:    one block per project, separated by "---". Replace the paths with yours.
+#          Use forward slashes. [cC]: accepts both drive-letter spellings clangd may see.
+#          CompilationDatabase is the binaryDir of the preset you build with.
+# Reload:  VSCode command "clangd: Restart language server".
+
+If:
+  PathMatch: "[cC]:/dev/MyApp/.*"
+CompileFlags:
+  CompilationDatabase: C:/dev/_build/MyApp/build
+---
+If:
+  PathMatch: "[cC]:/dev/OtherApp/.*"
+CompileFlags:
+  CompilationDatabase: C:/dev/_build/OtherApp/build

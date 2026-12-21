@@ -1,0 +1,63 @@
+# Requires clang-format >= 23 (older versions reject or misread some keys).
+# Get a matching version anywhere with: pip install "clang-format==23.*"
+---
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20
+
+# Layout
+ColumnLimit: 100
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+MaxEmptyLinesToKeep: 2
+
+# Braces: on their own line for types, functions and control statements; not for namespaces
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: false
+  AfterStruct: true
+  AfterUnion: true
+  BeforeCatch: true
+  BeforeElse: true
+  IndentBraces: false
+
+# Short constructs
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: InlineOnly   # only functions defined inside a class body
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Breaking and alignment
+AlignAfterOpenBracket: false   # continuation lines get a plain indent instead of aligning to "("
+AlignConsecutiveAssignments: Consecutive
+BreakTemplateDeclarations: Yes
+BreakBeforeBinaryOperators: NonAssignment
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never   # one initializer per line, leading comma
+
+# Spacing and pointers
+SpaceBeforeParens: Never
+SpacesInParens: Never
+DerivePointerAlignment: false
+PointerAlignment: Left
+
+# Includes: own headers, Qt class headers (<QWidget>), other library headers with a path
+# (<fmt/format.h>), then the rest (standard library)
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<Q[A-Za-z0-9]+>$'
+    Priority: 2
+  - Regex: '^<.+/'
+    Priority: 3
+  - Regex: '^<'
+    Priority: 4
+IncludeIsMainRegex: '(_p)?$'
+...

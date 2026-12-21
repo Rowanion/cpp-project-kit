@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=@PROJ_DISPLAY_NAME@
+Comment=@PROJECT_DESCRIPTION@
+Exec=@PROJ_DESKTOP_TARGET@
+Icon=@PROJ_DESKTOP_TARGET@
+Terminal=false
+Categories=@PROJ_DESKTOP_CATEGORIES@

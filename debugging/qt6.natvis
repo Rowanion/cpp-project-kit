@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: Rowanion
+  SPDX-License-Identifier: MIT
+
+  Readable display of common Qt 6 types in the Visual Studio debugger (also VSCode's cppvsdbg).
+  Embedded into the PDB of every target linking Qt via proj_link_qt(), so no setup is needed.
+  Newer Qt wraps the int members of QPoint, QSize and QRect in a Representation type (m_i);
+  the Optional entries cover both layouts.
+-->
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+
+  <Type Name="QString">
+    <DisplayString>{d.ptr,[d.size]su}</DisplayString>
+    <StringView>d.ptr,[d.size]su</StringView>
+    <Expand>
+      <Item Name="[size]">d.size</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="QStringView">
+    <DisplayString>{m_data,[m_size]su}</DisplayString>
+    <StringView>m_data,[m_size]su</StringView>
+  </Type>
+
+  <Type Name="QLatin1StringView">
+    <DisplayString>{m_data,[m_size]s}</DisplayString>
+    <StringView>m_data,[m_size]s</StringView>
+  </Type>
+
+  <Type Name="QByteArray">
+    <DisplayString>{d.ptr,[d.size]s}</DisplayString>
+    <StringView>d.ptr,[d.size]s</StringView>
+    <Expand>
+      <Item Name="[size]">d.size</Item>
+      <ArrayItems>
+        <Size>d.size</Size>
+        <ValuePointer>d.ptr</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="QList&lt;*&gt;">
+    <DisplayString>size={d.size}</DisplayString>
+    <Expand>
+      <ArrayItems>
+        <Size>d.size</Size>
+        <ValuePointer>d.ptr</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="QPoint">
+    <DisplayString Optional="true">({xp.m_i}, {yp.m_i})</DisplayString>
+    <DisplayString>({xp}, {yp})</DisplayString>
+  </Type>
+
+  <Type Name="QPointF">
+    <DisplayString>({xp}, {yp})</DisplayString>
+  </Type>
+
+  <Type Name="QSize">
+    <DisplayString Optional="true">{wd.m_i} x {ht.m_i}</DisplayString>
+    <DisplayString>{wd} x {ht}</DisplayString>
+  </Type>
+
+  <Type Name="QSizeF">
+    <DisplayString>{wd} x {ht}</DisplayString>
+  </Type>
+
+  <Type Name="QRect">
+    <DisplayString Optional="true">({x1.m_i}, {y1.m_i}) {x2.m_i - x1.m_i + 1} x {y2.m_i - y1.m_i + 1}</DisplayString>
+    <DisplayString>({x1}, {y1}) {x2 - x1 + 1} x {y2 - y1 + 1}</DisplayString>
+  </Type>
+
+  <Type Name="QRectF">
+    <DisplayString>({xp}, {yp}) {w} x {h}</DisplayString>
+  </Type>
+
+</AutoVisualizer>

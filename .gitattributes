@@ -1,0 +1,10 @@
+# Text files are stored and checked out with LF on every platform, so clang-format,
+# shell scripts and the AppImage entry point behave the same on Windows and Linux.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.ico binary
+*.jpg binary

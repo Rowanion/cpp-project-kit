@@ -1,0 +1,174 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/install",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    },
+    {
+      "name": "ninja-host",
+      "hidden": true,
+      "description": "Shared by the Ninja host presets. Only one of them exists per machine, so they share build/ninja, which .clangd points at.",
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/ninja"
+    },
+    {
+      "name": "linux",
+      "displayName": "Linux (Ninja Multi-Config, clang if available)",
+      "description": "Multi-config; pick Debug/Release/RelWithDebInfo with the build preset. Uses clang, falls back to gcc.",
+      "inherits": "ninja-host",
+      "toolchainFile": "${sourceDir}/kit/cmake/toolchains/PreferClang.cmake",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "windows-ninja",
+      "displayName": "Windows (Ninja Multi-Config, MSVC, x64)",
+      "description": "For VSCode/CLion and clangd (writes compile_commands.json). Needs the MSVC environment: VSCode's CMake Tools sets it up; on the command line use a Developer PowerShell.",
+      "inherits": "ninja-host",
+      "architecture": { "value": "x64", "strategy": "external" },
+      "toolset": { "value": "host=x64", "strategy": "external" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "windows",
+      "displayName": "Windows (Visual Studio 2026, x64)",
+      "description": "Visual Studio solution. Multi-config; pick Debug/Release/RelWithDebInfo with the build preset.",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": { "value": "x64", "strategy": "set" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "linux-asan",
+      "displayName": "Linux, AddressSanitizer + UndefinedBehaviorSanitizer",
+      "description": "Finds memory errors, leaks and undefined behaviour at run time. Separate build folder; use the Debug configuration.",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "PROJ_SANITIZERS": "address;undefined" }
+    },
+    {
+      "name": "windows-asan",
+      "displayName": "Windows, AddressSanitizer (Ninja, MSVC)",
+      "description": "Finds memory errors at run time (MSVC has no UndefinedBehaviorSanitizer). Separate build folder; use the Debug configuration.",
+      "inherits": "windows-ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "PROJ_SANITIZERS": "address" }
+    },
+    {
+      "name": "ci",
+      "displayName": "CI (Linux, Ninja, warnings as errors)",
+      "description": "Used by .github/workflows/ci.yml. Any Linux compiler; no compiler cache.",
+      "inherits": "base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PROJ_WARNINGS_AS_ERRORS": "ON",
+        "PROJ_COMPILER_CACHE": "OFF"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "rpi-base",
+      "hidden": true,
+      "description": "Raspberry Pi cross builds. Inputs come from environment variables; see kit/cmake/toolchains/RpiCommon.cmake.",
+      "inherits": "base",
+      "generator": "Ninja",
+      "installDir": "${sourceDir}/build/install-${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "PROJ_DEPLOY_QT": "ON",
+        "QT_HOST_PATH": "$env{QT_HOST_PATH}"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "rpi2-release",
+      "displayName": "Raspberry Pi 2, 32-bit (cross, Release)",
+      "inherits": "rpi-base",
+      "toolchainFile": "${sourceDir}/kit/cmake/toolchains/Rpi2Armv7.cmake",
+      "cacheVariables": { "RPI_SYSROOT": "$env{RPI2_SYSROOT}", "RPI_QT_ROOT_DIR": "$env{RPI2_QT_ROOT_DIR}" }
+    },
+    {
+      "name": "rpi3-release",
+      "displayName": "Raspberry Pi 3, 64-bit (cross, Release)",
+      "inherits": "rpi-base",
+      "toolchainFile": "${sourceDir}/kit/cmake/toolchains/Rpi3Arm64.cmake",
+      "cacheVariables": { "RPI_SYSROOT": "$env{RPI3_SYSROOT}", "RPI_QT_ROOT_DIR": "$env{RPI3_QT_ROOT_DIR}" }
+    },
+    {
+      "name": "rpi4-release",
+      "displayName": "Raspberry Pi 4, 64-bit (cross, Release)",
+      "inherits": "rpi-base",
+      "toolchainFile": "${sourceDir}/kit/cmake/toolchains/Rpi4Arm64.cmake",
+      "cacheVariables": { "RPI_SYSROOT": "$env{RPI4_SYSROOT}", "RPI_QT_ROOT_DIR": "$env{RPI4_QT_ROOT_DIR}" }
+    },
+    {
+      "name": "rpi5-release",
+      "displayName": "Raspberry Pi 5, 64-bit (cross, Release)",
+      "inherits": "rpi-base",
+      "toolchainFile": "${sourceDir}/kit/cmake/toolchains/Rpi5Arm64.cmake",
+      "cacheVariables": { "RPI_SYSROOT": "$env{RPI5_SYSROOT}", "RPI_QT_ROOT_DIR": "$env{RPI5_QT_ROOT_DIR}" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux-debug",          "configurePreset": "linux", "configuration": "Debug" },
+    { "name": "linux-release",        "configurePreset": "linux", "configuration": "Release" },
+    { "name": "linux-relwithdebinfo", "configurePreset": "linux", "configuration": "RelWithDebInfo" },
+
+    { "name": "windows-ninja-debug",          "configurePreset": "windows-ninja", "configuration": "Debug" },
+    { "name": "windows-ninja-release",        "configurePreset": "windows-ninja", "configuration": "Release" },
+    { "name": "windows-ninja-relwithdebinfo", "configurePreset": "windows-ninja", "configuration": "RelWithDebInfo" },
+
+    { "name": "windows-debug",          "configurePreset": "windows", "configuration": "Debug" },
+    { "name": "windows-release",        "configurePreset": "windows", "configuration": "Release" },
+    { "name": "windows-relwithdebinfo", "configurePreset": "windows", "configuration": "RelWithDebInfo" },
+
+    { "name": "linux-asan",   "configurePreset": "linux-asan",   "configuration": "Debug" },
+    { "name": "windows-asan", "configurePreset": "windows-asan", "configuration": "Debug" },
+
+    { "name": "ci", "configurePreset": "ci" },
+
+    { "name": "rpi2-release", "configurePreset": "rpi2-release" },
+    { "name": "rpi3-release", "configurePreset": "rpi3-release" },
+    { "name": "rpi4-release", "configurePreset": "rpi4-release" },
+    { "name": "rpi5-release", "configurePreset": "rpi5-release" }
+  ],
+  "testPresets": [
+    { "name": "test-base", "hidden": true, "output": { "outputOnFailure": true } },
+
+    { "name": "linux-debug",   "inherits": "test-base", "configurePreset": "linux", "configuration": "Debug" },
+    { "name": "linux-release", "inherits": "test-base", "configurePreset": "linux", "configuration": "Release" },
+
+    { "name": "windows-ninja-debug",   "inherits": "test-base", "configurePreset": "windows-ninja", "configuration": "Debug" },
+    { "name": "windows-ninja-release", "inherits": "test-base", "configurePreset": "windows-ninja", "configuration": "Release" },
+
+    { "name": "windows-debug",   "inherits": "test-base", "configurePreset": "windows", "configuration": "Debug" },
+    { "name": "windows-release", "inherits": "test-base", "configurePreset": "windows", "configuration": "Release" },
+
+    { "name": "linux-asan",   "inherits": "test-base", "configurePreset": "linux-asan",   "configuration": "Debug" },
+    { "name": "windows-asan", "inherits": "test-base", "configurePreset": "windows-asan", "configuration": "Debug" },
+
+    { "name": "ci", "inherits": "test-base", "configurePreset": "ci", "environment": { "QT_QPA_PLATFORM": "offscreen" } }
+  ],
+  "workflowPresets": [
+    { "name": "linux-debug",   "steps": [ { "type": "configure", "name": "linux" }, { "type": "build", "name": "linux-debug" },   { "type": "test", "name": "linux-debug" } ] },
+    { "name": "linux-release", "steps": [ { "type": "configure", "name": "linux" }, { "type": "build", "name": "linux-release" }, { "type": "test", "name": "linux-release" } ] },
+
+    { "name": "windows-ninja-debug",   "steps": [ { "type": "configure", "name": "windows-ninja" }, { "type": "build", "name": "windows-ninja-debug" },   { "type": "test", "name": "windows-ninja-debug" } ] },
+    { "name": "windows-ninja-release", "steps": [ { "type": "configure", "name": "windows-ninja" }, { "type": "build", "name": "windows-ninja-release" }, { "type": "test", "name": "windows-ninja-release" } ] },
+
+    { "name": "windows-debug",   "steps": [ { "type": "configure", "name": "windows" }, { "type": "build", "name": "windows-debug" },   { "type": "test", "name": "windows-debug" } ] },
+    { "name": "windows-release", "steps": [ { "type": "configure", "name": "windows" }, { "type": "build", "name": "windows-release" }, { "type": "test", "name": "windows-release" } ] },
+
+    { "name": "linux-asan",   "steps": [ { "type": "configure", "name": "linux-asan" },   { "type": "build", "name": "linux-asan" },   { "type": "test", "name": "linux-asan" } ] },
+    { "name": "windows-asan", "steps": [ { "type": "configure", "name": "windows-asan" }, { "type": "build", "name": "windows-asan" }, { "type": "test", "name": "windows-asan" } ] },
+
+    { "name": "ci", "steps": [ { "type": "configure", "name": "ci" }, { "type": "build", "name": "ci" }, { "type": "test", "name": "ci" } ] }
+  ]
+}
