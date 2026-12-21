@@ -3,64 +3,58 @@
 
 # Third-party dependencies and license files.
 #
-#   proj_setup_dependencies()                         the one place where this project's
-#                                                     dependencies are declared (edit below)
 #   proj_collect_shared_deps(TARGET <t> OUT <var>)    shared-library targets <t> links, directly
 #                                                     or indirectly (for deploying DLLs / .so)
 #   proj_install_licenses([QT])                       install license texts and notices
 #
-# Every dependency ends up as a namespaced target (e.g. fmt::fmt) that targets link with
-# target_link_libraries(); nothing is passed around in variables.
+# A project declares its own dependencies in its top-level CMakeLists.txt, before the targets,
+# so every target can link them. Every dependency ends up as a namespaced target (e.g.
+# fmt::fmt) that targets link with target_link_libraries(); nothing is passed around in
+# variables. The three ways, each with an example to copy:
+#
+# 1) Committed (vendored): the sources live in 3rdParty/<name>/ with their own
+#    CMakeLists.txt and LICENSE file. SYSTEM keeps their warnings out of our build.
+#
+#    add_subdirectory("${PROJECT_SOURCE_DIR}/3rdParty/miniaudio"
+#                     "${PROJECT_BINARY_DIR}/3rdParty/miniaudio" SYSTEM)
+#
+# 2) FetchContent: downloaded at configure time, pinned to an exact tag or commit.
+#    FIND_PACKAGE_ARGS uses an installed package first and only downloads as a fallback.
+#    Offline / shared download folder: set FETCHCONTENT_FULLY_DISCONNECTED and
+#    FETCHCONTENT_BASE_DIR in your CMakeUserPresets.json.
+#
+#    include(FetchContent)
+#    FetchContent_Declare(fmt
+#        GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+#        GIT_TAG        11.1.4             # or a full commit hash
+#        GIT_SHALLOW    TRUE
+#        SYSTEM
+#        FIND_PACKAGE_ARGS 11)
+#    set(FMT_INSTALL OFF)                  # the dependency's own options, before MakeAvailable
+#    FetchContent_MakeAvailable(fmt)
+#
+# 3) ExternalProject: for libraries that are not CMake-based or must be built separately
+#    (own toolchain/flags). It builds at build time, so its results do not exist while
+#    configuring: describe them with an IMPORTED target. BUILD_BYPRODUCTS is required for
+#    Ninja to know where the library comes from.
+#
+#    include(ExternalProject)
+#    set(_prefix "${PROJECT_BINARY_DIR}/3rdParty/foo")
+#    set(_lib "${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}foo${CMAKE_STATIC_LIBRARY_SUFFIX}")
+#    ExternalProject_Add(foo_external
+#        URL             https://example.com/foo-1.2.3.tar.gz
+#        URL_HASH        SHA256=<hash>
+#        CONFIGURE_COMMAND <SOURCE_DIR>/configure --prefix=<INSTALL_DIR> --disable-shared
+#        INSTALL_DIR     "${_prefix}"
+#        BUILD_BYPRODUCTS "${_lib}")
+#    file(MAKE_DIRECTORY "${_prefix}/include")   # must exist when the target is defined
+#    add_library(foo::foo STATIC IMPORTED GLOBAL)
+#    set_target_properties(foo::foo PROPERTIES
+#        IMPORTED_LOCATION "${_lib}"
+#        INTERFACE_INCLUDE_DIRECTORIES "${_prefix}/include")
+#    add_dependencies(foo::foo foo_external)
 
 include_guard(GLOBAL)
-
-# Called from the top-level CMakeLists.txt before the targets, so every target can link the
-# results. The three ways to add a dependency, each with a commented example:
-function(proj_setup_dependencies)
-    # 1) Committed (vendored): the sources live in 3rdParty/<name>/ with their own
-    #    CMakeLists.txt and LICENSE file. SYSTEM keeps their warnings out of our build.
-    #
-    #    add_subdirectory("${PROJECT_SOURCE_DIR}/3rdParty/miniaudio"
-    #                     "${PROJECT_BINARY_DIR}/3rdParty/miniaudio" SYSTEM)
-
-    # 2) FetchContent: downloaded at configure time, pinned to an exact tag or commit.
-    #    FIND_PACKAGE_ARGS uses an installed package first and only downloads as a fallback.
-    #    Offline / shared download folder: set FETCHCONTENT_FULLY_DISCONNECTED and
-    #    FETCHCONTENT_BASE_DIR in your CMakeUserPresets.json.
-    #
-    #    include(FetchContent)
-    #    FetchContent_Declare(fmt
-    #        GIT_REPOSITORY https://github.com/fmtlib/fmt.git
-    #        GIT_TAG        11.1.4             # or a full commit hash
-    #        GIT_SHALLOW    TRUE
-    #        SYSTEM
-    #        FIND_PACKAGE_ARGS 11)
-    #    set(FMT_INSTALL OFF)                  # the dependency's own options, before MakeAvailable
-    #    FetchContent_MakeAvailable(fmt)
-
-    # 3) ExternalProject: for libraries that are not CMake-based or must be built separately
-    #    (own toolchain/flags). It builds at build time, so its results do not exist while
-    #    configuring: describe them with an IMPORTED target. BUILD_BYPRODUCTS is required for
-    #    Ninja to know where the library comes from.
-    #
-    #    include(ExternalProject)
-    #    set(_prefix "${PROJECT_BINARY_DIR}/3rdParty/foo")
-    #    set(_lib "${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}foo${CMAKE_STATIC_LIBRARY_SUFFIX}")
-    #    ExternalProject_Add(foo_external
-    #        URL             https://example.com/foo-1.2.3.tar.gz
-    #        URL_HASH        SHA256=<hash>
-    #        CONFIGURE_COMMAND <SOURCE_DIR>/configure --prefix=<INSTALL_DIR> --disable-shared
-    #        INSTALL_DIR     "${_prefix}"
-    #        BUILD_BYPRODUCTS "${_lib}")
-    #    file(MAKE_DIRECTORY "${_prefix}/include")   # must exist when the target is defined
-    #    add_library(foo::foo STATIC IMPORTED GLOBAL)
-    #    set_target_properties(foo::foo PROPERTIES
-    #        IMPORTED_LOCATION "${_lib}"
-    #        INTERFACE_INCLUDE_DIRECTORIES "${_prefix}/include")
-    #    add_dependencies(foo::foo foo_external)
-
-    # This project's dependencies go here.
-endfunction()
 
 # Collects all SHARED_LIBRARY targets that TARGET links against, directly or through other
 # targets. Use it to copy or install their DLLs / .so files, e.g.:
